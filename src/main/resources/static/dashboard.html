@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elite Performance - Train Like an Athlete</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="shortcut icon" type="image/jpeg" href="logo.jpg" />
+    <style>
+        /* ========================================================================
+            GLOBAL STYLES & UTILITIES
+            ======================================================================== */
+        :root {
+            --bg-dark: #0A0A0A;
+            --bg-medium: #151515;
+            --bg-card: rgba(25, 25, 25, 0.6);
+            --text-white: #EFEFEF;
+            --text-light-gray: #BDBDBD;
+            --accent-color: #00FFFF;
+            --border-color: #2D2D2D;
+            --primary-gradient: linear-gradient(90deg, #00FFFF, #00BFFF);
+            --recovery-color: #28a745;
+            --fatigue-color: #ffc107;
+            --danger-color: #ff4d4d;
+            --totem-strength: #FF5733; /* Bear */
+            --totem-cardio: #33FF57;    /* Cheetah */
+            --totem-power: #FFC300;     /* Lion */
+            --totem-skill: #3357FF;     /* Eagle */
+            --totem-force: #C70039;     /* Rhino */
+            --totem-agility: #900C3F;   /* Serpent */
+            --totem-rest: #BDBDBD;      /* Resting */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 120px 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+        
+        section:last-of-type {
+            border-bottom: none;
+        }
+
+        .text-gradient {
+            background-image: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ========================================================================
+            LOADING SCREEN
+            ======================================================================== */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .barbell-loader {
+            width: 250px;
+            height: 40px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 5px;
+            position: absolute;
+        }
+
+        .plate {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            position: absolute;
+            left: 0;
+            animation: movePlate 2.5s infinite ease-in-out;
+        }
+
+        .plate:nth-child(2) { animation-delay: 0.1s; }
+        .plate:nth-child(3) { animation-delay: 0.2s; }
+        .plate:nth-child(4) { animation-delay: 0.3s; }
+        
+        .loader-text {
+            color: var(--text-light-gray);
+            font-size: 1.2rem;
+            margin-top: 50px;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.5s;
+        }
+
+        .loader-quote {
+            font-size: 1.5rem;
+            font-family: 'Roboto Condensed', sans-serif;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.5s;
+        }
+
+        @keyframes movePlate {
+            0% { left: 0; transform: scale(1); }
+            50% { left: calc(100% - 40px); transform: scale(1.2); }
+            100% { left: 0; transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* ========================================================================
+            HEADER & NAVIGATION
+            ======================================================================== */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            padding: 16px 24px;
+            transition: background-color: 0.3s ease;
+            opacity: 0;
+            transform: translateY(-100%);
+            animation: slideDown 0.8s ease 1s forwards;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-white);
+            text-decoration: none;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+        
+        nav {
+            display: none; /* Removed from the layout */
+        }
+        
+        .logout-btn {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--primary-gradient);
+            color: var(--bg-dark);
+            border: none;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        /* ========================================================================
+            PAGE CONTAINER
+            ======================================================================== */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* ========================================================================
+            DASHBOARD SECTION
+            ======================================================================== */
+        #dashboard {
+            background-color: var(--bg-dark);
+            overflow: hidden; /* For particle canvas */
+            min-height: 100vh;
+        }
+        
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+        
+        @media (min-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .dashboard-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0;
+            transform: scale(0.95);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.1);
+        }
+        
+        .dashboard-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .dashboard-card h3 {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.75rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dashboard-card h3 i {
+            color: var(--accent-color);
+        }
+
+        /* Tracking Cards */
+        .tracking-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tracking-input input {
+            flex-grow: 1;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-white);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+        
+        .tracking-input input.input-error {
+            border-color: var(--danger-color);
+            animation: shake-input 0.5s ease-in-out;
+        }
+
+        @keyframes shake-input {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .tracking-input .btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            position: relative; /* Needed for positioning the checkmark */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Hide overflowing glow */
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            background-image: var(--primary-gradient);
+            color: var(--bg-dark);
+        }
+        
+        .tracking-input .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(90deg, var(--recovery-color), #5cb85c);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tracking-input .btn:hover {
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.5);
+        }
+
+        .tracking-input .btn:hover::before {
+            opacity: 1;
+        }
+
+        /* --- BUTTON ANIMATION START --- */
+        .btn .btn-check {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            color: var(--text-white); /* Changed to white for better visibility on green */
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .btn.clicked .btn-text {
+            opacity: 0;
+        }
+        .btn.clicked .btn-check {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        /* --- BUTTON ANIMATION END --- */
+
+        .tracking-log {
+            min-height: 50px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 150px; /* Added for scroll */
+        }
+
+        .tracking-log p, .goal-item {
+            background-color: var(--bg-dark);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .log-placeholder {
+            color: var(--text-light-gray);
+            font-style: italic;
+            border-left: none;
+            background: none;
+        }
+        
+        /* Dashboard Features */
+        .weekly-chart {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 150px;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: var(--bg-dark);
+            margin-top: auto;
+        }
+        .chart-bar {
+            width: 10%;
+            background: var(--primary-gradient);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            text-align: center;
+            height: 0; /* Initial height for animation */
+        }
+        .chart-bar .day {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            left: 0;
+            font-size: 0.8rem;
+            color: var(--text-light-gray);
+        }
+        
+        #goals-list {
+            margin-top: 20px;
+            flex-grow: 1;
+        }
+        .goal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .goal-item.completed {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        .goal-item input[type="checkbox"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .goal-item span {
+            flex-grow: 1;
+        }
+        .delete-goal-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 15px;
+            transition: color 0.3s ease;
+        }
+        .delete-goal-btn:hover {
+            color: #ff1a1a;
+        }
+
+        /* Muscle Map */
+        .muscle-map-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        #muscle-map-svg {
+            flex: 1;
+            max-width: 350px;
+            min-width: 280px;
+            height: auto;
+        }
+        .muscle-group {
+            fill: var(--border-color);
+            stroke: var(--bg-dark);
+            stroke-width: 1.5;
+            transition: fill 0.3s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+        .muscle-group:hover {
+            fill: #555;
+            transform: scale(1.02);
+        }
+        .muscle-group.active {
+            fill: var(--accent-color);
+            stroke: var(--accent-color);
+        }
+        .muscle-group.glow {
+            animation: glow 0.8s ease-out;
+        }
+        @keyframes glow {
+            0% { fill: var(--fatigue-color); }
+            100% { fill: var(--border-color); }
+        }
+        #muscle-info {
+            flex: 1;
+            min-width: 280px;
+            background-color: var(--bg-dark);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        #muscle-info h4 {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        #muscle-info p {
+            margin-bottom: 8px;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* Animated Graphics */
+        .graphic-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            min-height: 120px;
+            transition: transform 0.3s, filter 0.3s;
+        }
+        .graphic-container:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 0px var(--accent-color));
+        }
+        /* Water Glass */
+        #water-glass-svg {
+            width: 80px;
+            height: 120px;
+        }
+        #water-level {
+            fill: url(#water-gradient);
+            transition: y 0.5s ease-out, height 0.5s ease-out;
+        }
+        /* Sleep Dial */
+        .sleep-dial-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        .sleep-dial-svg {
+            transform: rotate(-90deg);
+        }
+        .sleep-dial-bg, .sleep-dial-progress {
+            fill: none;
+            stroke-width: 12;
+        }
+        .sleep-dial-bg {
+            stroke: var(--border-color);
+        }
+        .sleep-dial-progress {
+            stroke: var(--accent-color);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease-out;
+        }
+        .sleep-dial-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        /* Confetti Animation */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-color);
+            opacity: 0;
+            animation: confetti-fall 2s ease-out forwards;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(150px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Totem Animal Companion */
+        #totem-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            position: relative;
+        }
+        #totem-svg {
+            width: 180px;
+            height: 180px;
+            overflow: visible;
+        }
+        .totem-form {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            transform-origin: center;
+            fill: var(--totem-rest);
+        }
+        .totem-form.active {
+            opacity: 1;
+        }
+        .totem-form.weary {
+            animation: kneel-down 1s ease-in-out forwards;
+        }
+        #totem-bear-group.awakening {
+            animation: bear-roar 1.5s ease-in-out forwards;
+        }
+        #totem-cheetah-group.awakening {
+            animation: cheetah-sprint 1.5s ease-in-out forwards;
+        }
+        #totem-lion-group.awakening {
+            animation: lion-roar-pose 1.5s ease-in-out forwards;
+        }
+        #totem-eagle-group.awakening {
+            animation: eagle-swoop 1.5s ease-in-out forwards;
+        }
+        #totem-rhino-group.awakening {
+            animation: rhino-charge 1.5s ease-in-out forwards;
+        }
+        #totem-serpent-group.awakening {
+            animation: serpent-strike 1.5s ease-in-out forwards;
+        }
+
+        .totem-form.idle {
+            animation: watchful-gaze 5s infinite ease-in-out;
+        }
+        #totem-ground-effect {
+            opacity: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+        #totem-bear-group.awakening ~ #totem-ground-effect,
+        #totem-rhino-group.awakening ~ #totem-ground-effect {
+            animation: ground-slam 0.5s 1s ease-out;
+        }
+        #totem-message {
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+            transition: color 0.5s;
+        }
+
+        @keyframes bear-roar {
+            0% { transform: scale(1) translateY(10px); }
+            50% { transform: scale(1.2) translateY(-15px); }
+            100% { transform: scale(1.1) translateY(0); }
+        }
+        @keyframes cheetah-sprint {
+            0% { transform: scale(0.8) translateX(20px); opacity: 0.5; }
+            50% { transform: scale(1.1) translateX(-20px) skewX(-20deg); opacity: 1; }
+            100% { transform: scale(1) translateX(0) skewX(0); opacity: 1; }
+        }
+        @keyframes lion-roar-pose {
+            0% { transform: scale(1) translateY(10px); }
+            50% { transform: scale(1.25) translateY(-10px); }
+            100% { transform: scale(1.15) translateY(0); }
+        }
+        @keyframes eagle-swoop {
+            0% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+            50% { transform: translateY(10px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(0) scale(1.1); opacity: 1; }
+        }
+        @keyframes rhino-charge {
+            0% { transform: translateX(-30px) scale(0.9); }
+            50% { transform: translateX(10px) scale(1.2); }
+            100% { transform: translateX(0) scale(1.1); }
+        }
+        @keyframes serpent-strike {
+            0% { transform: scaleY(0.5) translateY(30px); }
+            50% { transform: scaleY(1.2) translateY(-10px); }
+            100% { transform: scaleY(1.1) translateY(0); }
+        }
+        @keyframes ground-slam {
+            0% { opacity: 1; stroke-width: 0; transform: scale(0); }
+            80% { opacity: 1; stroke-width: 2; transform: scale(1.5); }
+            100% { opacity: 0; stroke-width: 0; transform: scale(2); }
+        }
+        @keyframes watchful-gaze {
+            0%, 100% { transform: scale(1.1) rotateY(0deg); }
+            25% { transform: scale(1.1) rotateY(10deg); }
+            75% { transform: scale(1.1) rotateY(-10deg); }
+        }
+        @keyframes kneel-down {
+            to { transform: translateY(20px) scale(0.9); opacity: 0.6; }
+        }
+
+
+        /* ========================================================================
+            FOOTER
+            ======================================================================== */
+        .site-footer {
+            background-color: var(--bg-dark);
+            padding: 30px 0;
+            text-align: center;
+            color: #616161;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+
+        /* ========================================================================
+            RESPONSIVE & ANIMATIONS
+            ======================================================================== */
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .animated {
+            animation-fill-mode: both;
+            animation-duration: 0.6s;
+            animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+            opacity: 0;
+        }
+
+        .animated.scale-in {
+            animation-name: scaleIn;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+            nav {
+                margin-top: 10px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero {
+                background-attachment: scroll;
+            }
+            .hero-title .main-text, .hero-title .gradient-text {
+                font-size: 2.5rem;
+            }
+            .programs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader" id="loader">
+        <div class="barbell-loader">
+            <div class="bar"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+        </div>
+        <p class="loader-text">Connecting to your profile...</p>
+        <p class="loader-quote" id="user-id-display">Initializing...</p>
+    </div>
+
+    <header>
+        <div class="header-content container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell logo-icon"></i>
+                TLA
+            </a>
+            <a href="index.html" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div id="dashboard-page" class="page active">
+            <section id="dashboard">
+                <canvas id="particle-canvas"></canvas>
+                <div class="container">
+                    <div class="section-header">
+                        <h2 class="text-gradient">Your Personal Dashboard</h2>
+                        <p>Track your progress, log your efforts, and watch your transformation unfold. Consistency is key to unlocking your elite potential.</p>
+                    </div>
+                    <div class="dashboard-grid">
+                        
+                        <div class="dashboard-card full-width animated scale-in">
+                            <h3><i class="fas fa-male"></i> Interactive Muscle Map</h3>
+                            <div class="muscle-map-container">
+                                <svg id="muscle-map-svg" viewBox="0 0 200 400">
+                                    <g>
+                                        <path class="muscle-group" data-muscle="head" d="M 90 20 C 83.3 20 75 28.3 75 40 C 75 51.7 83.3 60 90 60 L 110 60 C 116.7 60 125 51.7 125 40 C 125 28.3 116.7 20 110 20 Z"/>
+                                        <path class="muscle-group" data-muscle="shoulders" d="M 75 70 L 50 80 L 60 100 L 78 90 Z"/>
+                                        <path class="muscle-group" data-muscle="shoulders" d="M 125 70 L 150 80 L 140 100 L 122 90 Z"/>
+                                        <path class="muscle-group" data-muscle="chest" d="M 80 70 L 120 70 L 115 110 L 85 110 Z"/>
+                                        <path class="muscle-group" data-muscle="abs" d="M 85 112 L 115 112 L 110 150 L 90 150 Z"/>
+                                        <path class="muscle-group" data-muscle="biceps" d="M 60 100 L 50 115 L 60 130 L 70 115 Z" />
+                                        <path class="muscle-group" data-muscle="biceps" d="M 140 100 L 150 115 L 140 130 L 130 115 Z" />
+                                        <path class="muscle-group" data-muscle="triceps" d="M 50 82 L 40 130 L 50 130 L 60 102 Z" />
+                                        <path class="muscle-group" data-muscle="triceps" d="M 150 82 L 160 130 L 150 130 L 140 102 Z" />
+                                        <path class="muscle-group" data-muscle="forearms" d="M 40 132 L 35 160 L 55 160 L 60 132 Z" />
+                                        <path class="muscle-group" data-muscle="forearms" d="M 160 132 L 165 160 L 145 160 L 140 132 Z" />
+                                        <path class="muscle-group" data-muscle="quads" d="M 90 152 L 80 250 L 85 250 L 95 152 Z" />
+                                        <path class="muscle-group" data-muscle="quads" d="M 110 152 L 120 250 L 115 250 L 105 152 Z" />
+                                        <path class="muscle-group" data-muscle="hamstrings" d="M 80 252 L 70 320 L 85 320 L 90 252 Z" />
+                                        <path class="muscle-group" data-muscle="hamstrings" d="M 120 252 L 130 320 L 115 320 L 110 252 Z" />
+                                        <path class="muscle-group" data-muscle="calves" d="M 70 322 L 60 380 L 85 380 L 80 322 Z" />
+                                        <path class="muscle-group" data-muscle="calves" d="M 130 322 L 140 380 L 115 380 L 120 322 Z" />
+                                    </g>
+                                </svg>
+                                <div id="muscle-info">
+                                    <h4>Select a Muscle Group</h4>
+                                    <p>Click on the diagram to see its status.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-paw"></i> Your Totem</h3>
+                            <div id="totem-container">
+                                <svg id="totem-svg" viewBox="0 0 200 200">
+                                    <g id="totem-bear-group" class="totem-form">
+                                        <path d="M162.3,111.4c-2-3.2-5.4-5.1-9-5.1c-1.9,0-3.8,0.5-5.6,1.4c-11.4,6.2-25.3,2.8-31.5-8.6c-4.8-8.8-1.2-19.8,7.6-24.6 c8.8-4.8,19.8-1.2,24.6,7.6c3.6,6.6,2.2,14.8-3.3,19.8c-1.5,1.4-3.4,2.1-5.3,2.1c-3,0-5.9-1.5-7.6-4.2c-2.3-3.6-1.5-8.3,2-10.6 c3.6-2.3,8.3-1.5,10.6,2c1.7,2.6,4.9,3.5,7.5,1.8c2.6-1.7,3.5-4.9,1.8-7.5c-6.2-9.5-18.4-12.8-27.9-6.6 c-9.5,6.2-12.8,18.4-6.6,27.9c7.2,11.1,20.8,14.6,31.9,7.4c2.2-1.4,4.7-2.2,7.3-2.2c6.2,0,12,3.5,14.8,9 c2.1,4,0.7,9-3.3,11.1c-4,2.1-9,0.7-11.1-3.3c-0.5-0.9-1-1.8-1.5-2.8c-1.2-2.1-3.8-3-6-1.8c-2.1,1.2-3,3.8-1.8,6 c1.8,3.2,4.2,5.9,7.1,7.9c7.2,5,16.2,4.1,22.4-2.3c6.3-6.3,7.4-15.8,2.8-22.5C169.5,119.2,166.4,114.2,162.3,111.4z M98.1,158.8 c-16.1,0-30.8-8.7-38.6-22.5c-7.8-13.8-7.8-30.7,0-44.5c7.8-13.8,22.5-22.5,38.6-22.5s30.8,8.7,38.6,22.5 c7.8,13.8,7.8,30.7,0,44.5C128.9,150.1,114.2,158.8,98.1,158.8z"/>
+                                    </g>
+                                    <g id="totem-cheetah-group" class="totem-form">
+                                        <path d="M131.6,73.4c-3.1-5.4-9.3-8-15.4-6.4c-6.1,1.6-10.4,6.8-10.4,12.9c0,2.6,0.8,5.2,2.2,7.4c5.7,8.7,16.8,11.6,25.5,5.9 c8.7-5.7,11.6-16.8,5.9-25.5c-0.1-0.1-0.1-0.2-0.2-0.3c-0.9-1.4-2.6-2-4.2-1.5c-1.6,0.5-2.5,2.3-1.9,3.9 c1.2,3.2,0.1,6.9-2.9,8.4c-3,1.5-6.6,0.2-8-2.9c-1.2-2.6-0.5-5.6,1.6-7.2C125.8,76.1,128.9,73.1,131.6,73.4z M168.1,108.7 c-16.3,9.4-36.8,4.6-47.2-10.4c-3.8-5.5-5.8-11.9-5.8-18.4c0-18.3,14.8-33.1,33.1-33.1c10.4,0,19.9,4.8,26.1,12.5 c-0.1,0-0.2-0.1-0.3-0.1c-11.2-4.1-23.4,1.4-28.8,12c-4.9,9.6-1.3,21.3,8.1,26.6c9.4,5.3,21,1.9,26.6-7.2 c1.4-2.3,2.2-4.9,2.2-7.6c0-7.8-6.3-14.1-14.1-14.1c-2,0-4,0.4-5.8,1.2c-2.9,1.3-6.4,0.3-7.9-2.4c-1.5-2.7-0.3-6.1,2.4-7.6 c3.8-2.1,8-2.7,12-1.8c10.9,2.4,18.9,12.3,18.2,23.5C187.1,98.2,178.5,104.9,168.1,108.7z"/>
+                                    </g>
+                                    <g id="totem-lion-group" class="totem-form">
+                                        <path d="M100,58.4c-11.7,0-21.2,9.5-21.2,21.2s9.5,21.2,21.2,21.2s21.2-9.5,21.2-21.2S111.7,58.4,100,58.4z M100,93.4 c-7,0-12.7-5.7-12.7-12.7s5.7-12.7,12.7-12.7s12.7,5.7,12.7,12.7S107,93.4,100,93.4z M148.8,103.5c-4.3-1.9-9.1-0.7-12.2,3.1 c-1.7,2.1-4.6,2.8-6.9,1.5c-2.3-1.3-3.3-4.2-2.3-6.6c4.9-11.7,1.3-25.5-8.5-33.1c-11.4-8.7-27.2-8.4-38.2,0.7 c-9.3,7.7-12.7,20.2-8.7,31.4c1.1,3-0.6,6.3-3.6,7.6c-3,1.3-6.4-0.4-7.7-3.4c-5.1-12.2-1.3-26.5,9-34.5 C90.1,59.3,109.9,59.3,120.3,69c12.2,11.4,15.2,29.1,7.9,43.4c-2.6,5-0.4,11.2,4.8,13.6c5.2,2.4,11.3-0.2,13.6-5.3 c4.9-11.1,1.1-24.1-8.5-31.5c-2.3-1.8-2.9-5.1-1.4-7.6c1.5-2.5,4.8-3.3,7.3-1.9c12.6,7.2,17.5,22.8,11,36.6 C150.8,121.2,144.8,123.6,139.7,121.2z"/>
+                                    </g>
+                                    <g id="totem-eagle-group" class="totem-form">
+                                        <path d="M100,55.4c-8.3,0-15,6.7-15,15s6.7,15,15,15s15-6.7,15-15S108.3,55.4,100,55.4z M163.9,106.3 c-11.2,0-21.6-4.4-29.3-11.7c-2-1.9-5.2-1.8-7.1,0.2c-1.9,2-1.8,5.2,0.2,7.1c9.2,8.7,21.3,13.7,34.1,13.7c13.2,0,25.6-5.3,34.5-14.5 c1.9-2,1.8-5.2-0.2-7.1c-2-1.9-5.2-1.8-7.1,0.2C181.5,101.5,173.1,106.3,163.9,106.3z M36.1,106.3c-9.2,0-17.6-4.8-24.1-12.4 c-1.9-2-5.1-2.1-7.1-0.2c-2,1.9-2.1,5.1-0.2,7.1C13.2,110.1,25.6,115.4,38.9,115.4c12.8,0,24.9-4.9,34.1-13.7 c2-1.9,2.1-5.1,0.2-7.1c-1.9-2-5.1-2.1-7.1-0.2C57.8,101.9,47.3,106.3,36.1,106.3z"/>
+                                    </g>
+                                    <g id="totem-rhino-group" class="totem-form">
+                                        <path d="M152.2,109.1c-3.3-1.8-7.2-1.6-10.3,0.5c-10.1,6.9-22.6,8.6-34.2,4.8c-11.6-3.8-21.2-12.1-26.2-22.9 c-5.4-11.5-5.1-24.6,0.8-35.8c5.4-10.3,14.8-17.9,26.1-20.7c11.3-2.8,23.3-0.3,33,6.8c3.1,2.2,7.2,2.5,10.6,0.6 c3.4-1.8,5.6-5.3,5.6-9.1c0-4.3-2.6-8.2-6.6-10.1c-14.1-6.6-30.4-6.6-44.5,0c-14.1,6.6-24.8,19.3-28.5,34.5 c-3.7,15.2-0.6,31.4,8.8,44.5c9.4,13.1,24.2,21.3,40.5,22.5c16.3,1.2,32.3-4.8,43.2-16.3c3.8-4,6-9,6.8-14.2 C167.8,118.2,161.4,112.4,152.2,109.1z"/>
+                                    </g>
+                                    <g id="totem-serpent-group" class="totem-form">
+                                        <path d="M129.2,143.8c-11.5,0-22.3-4.5-30.4-12.6c-8.1-8.1-12.6-18.9-12.6-30.4c0-11.5,4.5-22.3,12.6-30.4 c8.1-8.1,18.9-12.6,30.4-12.6c11.5,0,22.3,4.5,30.4,12.6c8.1,8.1,12.6,18.9,12.6,30.4c0,11.5-4.5,22.3-12.6,30.4 C151.5,139.3,140.7,143.8,129.2,143.8z M129.2,66.7c-9.2,0-17.8,3.6-24.3,10.1c-6.5,6.5-10.1,15.1-10.1,24.3 s3.6,17.8,10.1,24.3c6.5,6.5,15.1,10.1,24.3,10.1c9.2,0,17.8-3.6,24.3-10.1c6.5-6.5,10.1-15.1,10.1-24.3s-3.6-17.8-10.1-24.3 C147,70.3,138.4,66.7,129.2,66.7z M70.8,56.2c-11.5,0-22.3,4.5-30.4,12.6C32.3,76.9,27.8,87.7,27.8,99.2 c0,11.5,4.5,22.3,12.6,30.4c8.1,8.1,18.9,12.6,30.4,12.6c9.2,0,17.8-3.6,24.3-10.1c1.9-1.9,1.9-5.1,0-7c-1.9-1.9-5.1-1.9-7,0 c-4.6,4.6-10.7,7.1-17.3,7.1c-6.6,0-12.7-2.6-17.3-7.1c-4.6-4.6-7.1-10.7-7.1-17.3s2.6-12.7,7.1-17.3c4.6-4.6,10.7-7.1,17.3-7.1 c6.6,0,12.7,2.6,17.3,7.1c1.9,1.9,5.1,1.9,7,0c1.9-1.9,1.9-5.1,0-7C88.6,59.8,80,56.2,70.8,56.2z"/>
+                                    </g>
+                                    <circle id="totem-ground-effect" cx="100" cy="150" r="30" />
+                                </svg>
+                                <p id="totem-message">Your totem is resting.</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-check-circle"></i> Workout Completion</h3>
+                            <div class="tracking-input">
+                                <input type="text" id="workout-name" placeholder="e.g., Push Day, 5k Run">
+                                <button class="btn btn-primary" id="log-workout-btn"><span class="btn-text">Log</span><i class="fas fa-check btn-check"></i></button>
+                            </div>
+                            <div id="workout-log" class="tracking-log">
+                                <p class="log-placeholder">No workouts logged yet.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-bullseye"></i> My Goals</h3>
+                            <div class="tracking-input">
+                                <input type="text" id="goal-input" placeholder="Add a new goal...">
+                                <button class="btn btn-primary" id="add-goal-btn"><span class="btn-text">Add</span><i class="fas fa-check btn-check"></i></button>
+                            </div>
+                            <div id="goals-list" class="tracking-log">
+                                <p class="log-placeholder">No goals set yet.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-chart-bar"></i> Weekly Activity</h3>
+                            <div class="weekly-chart">
+                                <div class="chart-bar" data-day="0"><span class="day">Sun</span></div>
+                                <div class="chart-bar" data-day="1"><span class="day">Mon</span></div>
+                                <div class="chart-bar" data-day="2"><span class="day">Tue</span></div>
+                                <div class="chart-bar" data-day="3"><span class="day">Wed</span></div>
+                                <div class="chart-bar" data-day="4"><span class="day">Thu</span></div>
+                                <div class="chart-bar" data-day="5"><span class="day">Fri</span></div>
+                                <div class="chart-bar" data-day="6"><span class="day">Sat</span></div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-tint"></i> Water Intake</h3>
+                            <div class="graphic-container">
+                                <svg id="water-glass-svg" viewBox="0 0 80 120">
+                                    <defs>
+                                        <linearGradient id="water-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#00BFFF;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#00FFFF;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M10 10 L 20 110 H 60 L 70 10 Z" fill="rgba(255,255,255,0.1)" stroke="var(--text-light-gray)" stroke-width="2"/>
+                                    <rect id="water-level" x="20" y="110" width="40" height="0" />
+                                </svg>
+                            </div>
+                            <div class="tracking-input">
+                                <input type="number" id="water-intake" placeholder="Water Intake (ml)">
+                                <button class="btn btn-primary" id="log-water-btn"><span class="btn-text">Log</span><i class="fas fa-check btn-check"></i></button>
+                            </div>
+                            <div id="water-log" class="tracking-log">
+                                <p class="log-placeholder">No water logged yet.</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card animated scale-in">
+                            <h3><i class="fas fa-bed"></i> Sleep Tracking</h3>
+                            <div class="graphic-container">
+                                <div class="sleep-dial-container">
+                                    <svg class="sleep-dial-svg" width="120" height="120" viewBox="0 0 120 120">
+                                        <circle class="sleep-dial-bg" cx="60" cy="60" r="54" />
+                                        <circle id="sleep-dial-progress" class="sleep-dial-progress" cx="60" cy="60" r="54" />
+                                    </svg>
+                                    <div id="sleep-dial-text" class="sleep-dial-text">0h</div>
+                                </div>
+                            </div>
+                            <div class="tracking-input">
+                                <input type="number" id="sleep-hours" placeholder="Hours slept">
+                                <button class="btn btn-primary" id="log-sleep-btn"><span class="btn-text">Log</span><i class="fas fa-check btn-check"></i></button>
+                            </div>
+                            <div id="sleep-log" class="tracking-log">
+                                <p class="log-placeholder">No sleep logged yet.</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <footer class="site-footer">
+        <p>&copy; 2025 Train Like an Athlete. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Back button and logout logic
+        window.addEventListener('popstate', function (event) {
+            const backButtonCount = parseInt(sessionStorage.getItem('backButtonCount')) || 0;
+            const newCount = backButtonCount + 1;
+            sessionStorage.setItem('backButtonCount', newCount);
+
+            if (newCount >= 3) {
+                alert('Too many attempts! Logging out.');
+                fetch('/api/logout-and-redirect')
+                    .then(() => {
+                        window.location.href = 'index.html';
+                    })
+                    .catch(error => {
+                        console.error('Error logging out:', error);
+                        window.location.href = 'index.html';
+                    });
+            } else {
+                window.history.pushState(null, null, window.location.pathname);
+            }
+        });
+        window.history.pushState(null, null, window.location.pathname);
+    </script>
+
+    <script>
+        // This script is now self-contained and uses local data for demonstration.
+        // It's structured to show where API calls to a MongoDB backend would be made.
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const loader = document.getElementById('loader');
+            const header = document.querySelector('header');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const userIdDisplay = document.getElementById('user-id-display');
+
+            // --- LOCAL DATA STORE (Mock Database) ---
+            let dailyData = {};
+            let goals = [];
+            const userId = 'demo-user-123'; // Simulated user ID
+
+            const getInitialDailyData = () => ({
+                waterLog: [],
+                sleepLog: [],
+                workouts: [],
+                chartData: [0, 0, 0, 0, 0, 0, 0],
+                muscleStatus: {
+                    shoulders: { name: 'Shoulders', status: 'Rested', lastTrained: 'N/A' },
+                    chest: { name: 'Chest', status: 'Rested', lastTrained: 'N/A' },
+                    abs: { name: 'Core/Abs', status: 'Rested', lastTrained: 'N/A' },
+                    biceps: { name: 'Biceps', status: 'Rested', lastTrained: 'N/A' },
+                    triceps: { name: 'Triceps', status: 'Rested', lastTrained: 'N/A' },
+                    forearms: { name: 'Forearms', status: 'Rested', lastTrained: 'N/A' },
+                    quads: { name: 'Quads', status: 'Rested', lastTrained: 'N/A' },
+                    hamstrings: { name: 'Hamstrings', status: 'Rested', lastTrained: 'N/A' },
+                    calves: { name: 'Calves', status: 'Rested', lastTrained: 'N/A' },
+                    back: { name: 'Back', status: 'Rested', lastTrained: 'N/A' }
+                }
+            });
+
+            // --- GLOBAL HELPER FUNCTIONS ---
+            const addLogEntry = (logContainer, text) => {
+                if (!logContainer) return;
+                const placeholder = logContainer.querySelector('.log-placeholder');
+                if (placeholder) placeholder.remove();
+                const newEntry = document.createElement('p');
+                newEntry.innerHTML = text;
+                logContainer.prepend(newEntry);
+            };
+
+            const waterGoal = 2500;
+            function updateWaterGlass(totalWater) {
+                const waterLevelEl = document.getElementById('water-level');
+                if (!waterLevelEl) return;
+                const percentage = Math.min(100, (totalWater / waterGoal) * 100);
+                const height = 100 * (percentage / 100);
+                const y = 110 - height;
+                waterLevelEl.setAttribute('height', height);
+                waterLevelEl.setAttribute('y', y);
+            }
+
+            const sleepGoal = 8;
+            function updateSleepDial(totalSleep) {
+                const sleepDialProgressEl = document.getElementById('sleep-dial-progress');
+                const sleepDialTextEl = document.getElementById('sleep-dial-text');
+                if (!sleepDialProgressEl || !sleepDialTextEl) return;
+
+                const radius = sleepDialProgressEl.r.baseVal.value;
+                const circumference = radius * 2 * Math.PI;
+                sleepDialProgressEl.style.strokeDasharray = `${circumference} ${circumference}`;
+
+                const percentage = Math.min(100, (totalSleep / sleepGoal) * 100);
+                const offset = circumference - (percentage / 100) * circumference;
+                sleepDialProgressEl.style.strokeDashoffset = offset;
+                sleepDialTextEl.textContent = `${totalSleep.toFixed(1)}h`;
+
+                if (totalSleep < 6) {
+                    setTotemState('weary');
+                } else {
+                    const lastWorkout = dailyData.workouts.length > 0 ? dailyData.workouts[0] : '';
+                    setTotemState(getWorkoutType(lastWorkout));
+                }
+            }
+
+            function animateButton(button) {
+                if (button && button.classList) {
+                    button.classList.add('clicked');
+                    setTimeout(() => {
+                        button.classList.remove('clicked');
+                    }, 1000);
+                }
+            }
+            
+            // --- Totem Animal Logic ---
+            let totemTimeout;
+            function setTotemState(state = 'rested', isAwakening = false) {
+                const totemForms = document.querySelectorAll('.totem-form');
+                const totemMessage = document.getElementById('totem-message');
+                if (!totemMessage || totemForms.length === 0) return;
+
+                clearTimeout(totemTimeout);
+                totemForms.forEach(form => {
+                    form.classList.remove('active', 'awakening', 'idle', 'weary');
+                });
+
+                let activeForm, message, color;
+
+                switch (state) {
+                    case 'strength':
+                        activeForm = document.getElementById('totem-bear-group');
+                        message = "The earth trembles! You have awakened the Bear.";
+                        color = 'var(--totem-strength)';
+                        break;
+                    case 'cardio':
+                        activeForm = document.getElementById('totem-cheetah-group');
+                        message = "The spirit of the Cheetah runs with you! The hunt is on.";
+                        color = 'var(--totem-cardio)';
+                        break;
+                    case 'power':
+                        activeForm = document.getElementById('totem-lion-group');
+                        message = "The heart of a Lion beats within you! Power and pride awakened.";
+                        color = 'var(--totem-power)';
+                        break;
+                    case 'skill':
+                        activeForm = document.getElementById('totem-eagle-group');
+                        message = "The Eagle's focus is yours. Precision and control are awakened.";
+                        color = 'var(--totem-skill)';
+                        break;
+                    case 'force':
+                        activeForm = document.getElementById('totem-rhino-group');
+                        message = "An unstoppable force awakens! The Rhino's might is yours.";
+                        color = 'var(--totem-force)';
+                        break;
+                    case 'agility':
+                        activeForm = document.getElementById('totem-serpent-group');
+                        message = "Fluidity and control. The Serpent's agility flows through you.";
+                        color = 'var(--totem-agility)';
+                        break;
+                    case 'weary':
+                        const lastWorkoutTypeWeary = getWorkoutType(dailyData.workouts[0]);
+                        activeForm = document.querySelector(`#totem-${lastWorkoutTypeWeary}-group`) || document.getElementById('totem-bear-group');
+                        message = "Even the strongest hunter must rest. Recover your energy.";
+                        color = 'var(--fatigue-color)';
+                        if(activeForm) activeForm.classList.add('weary');
+                        break;
+                    case 'rested':
+                    default:
+                        const lastWorkoutTypeRest = getWorkoutType(dailyData.workouts[0]);
+                        activeForm = document.querySelector(`#totem-${lastWorkoutTypeRest}-group`) || document.getElementById('totem-bear-group');
+                        message = "A great power sleeps within. Awaken it.";
+                        color = 'var(--totem-rest)';
+                        break;
+                }
+
+                if (activeForm) {
+                    activeForm.classList.add('active');
+                    activeForm.style.fill = color;
+                    
+                    if(isAwakening) {
+                        activeForm.classList.add('awakening');
+                        totemTimeout = setTimeout(() => {
+                            activeForm.classList.remove('awakening');
+                            activeForm.classList.add('idle');
+                        }, 1500);
+                    } else if (state !== 'rested' && state !== 'weary') {
+                        activeForm.classList.add('idle');
+                    }
+                }
+                totemMessage.textContent = message;
+                totemMessage.style.color = color;
+            }
+
+            function getWorkoutType(workoutName) {
+                if (!workoutName) return 'rested';
+                const name = workoutName.toLowerCase();
+                const strengthTerms = ['push', 'pull', 'squat', 'bench'];
+                const cardioTerms = ['run', 'cardio', 'sprint', 'swim', 'bike', 'jump', 'hiit'];
+                const powerTerms = ['full body', 'total', 'crossfit'];
+                const forceTerms = ['deadlift', 'powerlift', 'strongman'];
+                const skillTerms = ['yoga', 'martial arts', 'skill'];
+                const agilityTerms = ['mobility', 'stretch', 'calisthenics'];
+
+                if (forceTerms.some(term => name.includes(term))) return 'force';
+                if (powerTerms.some(term => name.includes(term))) return 'power';
+                if (strengthTerms.some(term => name.includes(term))) return 'strength';
+                if (cardioTerms.some(term => name.includes(term))) return 'cardio';
+                if (skillTerms.some(term => name.includes(term))) return 'skill';
+                if (agilityTerms.some(term => name.includes(term))) return 'agility';
+                
+                return 'invalid'; // Return invalid if no match
+            }
+
+
+            const triggerConfetti = (goalItem) => {
+                const card = goalItem.closest('.dashboard-card');
+                if (!card) return;
+                for (let i = 0; i < 30; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * card.offsetWidth}px`;
+                    confetti.style.top = `${Math.random() * 50 - 10}px`;
+                    confetti.style.backgroundColor = Math.random() > 0.5 ? 'var(--totem-strength)' : 'var(--totem-cardio)';
+                    confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                    card.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 2000);
+                }
+            };
+
+            function renderGoals() {
+                const goalsList = document.getElementById('goals-list');
+                if (!goalsList) return;
+                goalsList.innerHTML = '';
+                if (goals.length === 0) {
+                    goalsList.innerHTML = '<p class="log-placeholder">No goals set yet.</p>';
+                } else {
+                    goals.forEach(goal => {
+                        const goalItem = document.createElement('div');
+                        goalItem.className = 'goal-item';
+                        goalItem.dataset.id = goal.id;
+                        if (goal.completed) goalItem.classList.add('completed');
+                        
+                        goalItem.innerHTML = `
+                            <input type="checkbox" class="goal-checkbox" ${goal.completed ? 'checked' : ''}>
+                            <span>${goal.text}</span>
+                            <button class="delete-goal-btn"><i class="fas fa-trash-alt"></i></button>`;
+                        goalsList.appendChild(goalItem);
+                        
+                        goalItem.querySelector('.delete-goal-btn').addEventListener('click', () => deleteGoal(goal.id));
+
+                        goalItem.querySelector('.goal-checkbox').addEventListener('change', function() {
+                            updateGoalStatus(goal.id, this.checked);
+                            if (this.checked) {
+                                triggerConfetti(goalItem);
+                                setTotemState('rested');  
+                            }
+                        });
+                    });
+                }
+            }
+
+            // --- DATA MANAGEMENT FUNCTIONS (API Call Placeholders) ---
+            
+            async function loadInitialData() {
+                dailyData = getInitialDailyData();
+                goals = [];
+                updateUIFromData();
+                renderGoals();
+            }
+            
+            async function logWater(amount) {
+                dailyData.waterLog.unshift({ amount, timestamp: new Date() });
+                updateUIFromData();
+            }
+
+            async function logSleep(amount) {
+                dailyData.sleepLog.unshift({ amount, timestamp: new Date() });
+                updateUIFromData();
+            }
+
+            async function addGoal(text) {
+                const newGoal = { id: Date.now(), text, completed: false };
+                goals.push(newGoal);
+                renderGoals();
+            }
+
+            async function deleteGoal(id) {
+                goals = goals.filter(g => g.id !== id);
+                renderGoals();
+            }
+
+            async function updateGoalStatus(id, completed) {
+                const goal = goals.find(g => g.id === id);
+                if (goal) goal.completed = completed;
+                renderGoals();
+            }
+
+            async function logWorkout(workoutName) {
+                const workoutType = getWorkoutType(workoutName);
+                const workoutNameInput = document.getElementById('workout-name');
+
+                if (workoutType === 'invalid') {
+                    workoutNameInput.classList.add('input-error');
+                    workoutNameInput.value = '';
+                    workoutNameInput.placeholder = 'Please enter a valid workout.';
+                    setTimeout(() => {
+                        workoutNameInput.classList.remove('input-error');
+                        workoutNameInput.placeholder = 'e.g., Push Day, 5k Run';
+                    }, 2000);
+                    return;
+                }
+
+                dailyData.workouts.unshift(workoutName);
+                
+                const dayIndex = new Date().getDay();
+                dailyData.chartData[dayIndex] = Math.min(100, dailyData.chartData[dayIndex] + 25);
+                
+                const todayStr = new Date().toLocaleDateString();
+                const workoutLower = workoutName.toLowerCase();
+                if (workoutLower.includes('push') || workoutLower.includes('chest') || workoutLower.includes('shoulder')) {  
+                    dailyData.muscleStatus.chest = {...dailyData.muscleStatus.chest, status: 'Needs Recovery', lastTrained: todayStr };
+                    dailyData.muscleStatus.shoulders = {...dailyData.muscleStatus.shoulders, status: 'Needs Recovery', lastTrained: todayStr };
+                    glowMuscle('chest'); glowMuscle('shoulders'); 
+                }
+                
+                updateUIFromData();
+                setTotemState(workoutType, true); // Pass true for awakening animation
+            }
+
+            // --- UI UPDATE FUNCTIONS ---
+            function updateUIFromData() {
+                const waterLog = dailyData.waterLog || [];
+                const totalWater = waterLog.reduce((sum, entry) => sum + entry.amount, 0);
+                updateWaterGlass(totalWater);
+                renderLog(document.getElementById('water-log'), waterLog, 'ml');
+
+                const sleepLog = dailyData.sleepLog || [];
+                const totalSleep = sleepLog.reduce((sum, entry) => sum + entry.amount, 0);
+                updateSleepDial(totalSleep);
+                renderLog(document.getElementById('sleep-log'), sleepLog, 'hours');
+                
+                const workoutLogContainer = document.getElementById('workout-log');
+                if (workoutLogContainer) {
+                    const workouts = dailyData.workouts || [];
+                    workoutLogContainer.innerHTML = '<p class="log-placeholder">No workouts logged yet.</p>';
+                    if (workouts.length > 0) {
+                        workouts.forEach(workoutText => addLogEntry(workoutLogContainer, `Completed: <strong>${workoutText}</strong>`));
+                    }
+                }
+
+                animateChartBars();
+            }
+
+            function renderLog(container, logArray, unit) {
+                if (!container) return;
+                container.innerHTML = `<p class="log-placeholder">No ${unit} logged yet.</p>`;
+                if (logArray.length > 0) {
+                    container.innerHTML = '';
+                    logArray.forEach(entry => {
+                        const time = new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit'});
+                        addLogEntry(container, `Logged: <strong>${entry.amount} ${unit}</strong> at ${time}`);
+                    });
+                }
+            }
+
+            const animateChartBars = () => {
+                document.querySelectorAll('.chart-bar').forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.transition = 'height 0.5s ease-out';
+                        bar.style.height = `${dailyData.chartData[index]}%`;
+                    }, index * 100);
+                });
+            };
+            
+            const glowMuscle = (muscleId) => {
+                const muscleEl = document.querySelector(`.muscle-group[data-muscle="${muscleId}"]`);
+                if (muscleEl) {
+                    muscleEl.classList.add('glow');
+                    setTimeout(() => muscleEl.classList.remove('glow'), 800);
+                }
+            };
+
+            // --- PAGE NAVIGATION & ANIMATIONS ---
+            const adjustScrollPadding = () => {
+                const headerHeight = header.offsetHeight;
+                document.documentElement.style.scrollPaddingTop = `${headerHeight}px`;
+            };
+            adjustScrollPadding();
+            window.addEventListener('resize', adjustScrollPadding);
+
+            const animateOnScroll = () => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry, index) => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.animation = `scaleIn 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) ${index * 100}ms forwards`;
+                            if (entry.target.querySelector('.weekly-chart')) {
+                                animateChartBars();
+                            }
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+                document.querySelectorAll('.page.active .animated').forEach(el => {
+                    el.style.opacity = '0';
+                    observer.observe(el);
+                });
+            };
+
+            const showPage = (pageId) => {
+                pages.forEach(page => page.classList.remove('active'));
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) targetPage.classList.add('active');
+                // Removed nav link logic since there's no nav
+                window.scrollTo(0, 0);
+                animateOnScroll();
+            };
+
+            // Removed nav link event listeners
+            
+            // --- DASHBOARD EVENT LISTENERS ---
+            function initializeDashboardListeners() {
+                setTotemState('rested'); // Set initial state
+
+                // --- Interactive Muscle Map ---
+                document.querySelectorAll('.muscle-group').forEach(group => {
+                    group.addEventListener('click', () => {
+                        document.querySelectorAll('.muscle-group').forEach(g => g.classList.remove('active'));
+                        group.classList.add('active');
+                        const muscleId = group.dataset.muscle;
+                        const muscleInfo = dailyData.muscleStatus[muscleId];
+                        if (!muscleInfo) return;
+                        let statusColor = 'var(--recovery-color)';
+                        if (muscleInfo.status.includes('Recovery')) statusColor = 'var(--fatigue-color)';
+                        if (muscleInfo.status.includes('Fatigued')) statusColor = 'var(--danger-color)';
+                        const muscleInfoPanel = document.getElementById('muscle-info');
+                        if(muscleInfoPanel) {
+                            muscleInfoPanel.innerHTML = `
+                                <h4>${muscleInfo.name}</h4>
+                                <p><strong>Status:</strong> <span class="status-dot" style="background-color: ${statusColor};"></span>${muscleInfo.status}</p>
+                                <p><strong>Last Trained:</strong> ${muscleInfo.lastTrained}</p>
+                            `;
+                        }
+                    });
+                });
+                
+                // --- Log Buttons ---
+                const waterInput = document.getElementById('water-intake');
+                document.getElementById('log-water-btn')?.addEventListener('click', (e) => {
+                    const amount = parseInt(waterInput.value);
+                    if (amount > 0) {
+                        logWater(amount);
+                        waterInput.value = '';
+                        animateButton(e.currentTarget);
+                    }
+                });
+
+                const sleepInput = document.getElementById('sleep-hours');
+                document.getElementById('log-sleep-btn')?.addEventListener('click', (e) => {
+                    const amount = parseFloat(sleepInput.value);
+                    if (amount > 0) {
+                        logSleep(amount);
+                        sleepInput.value = '';
+                        animateButton(e.currentTarget);
+                    }
+                });
+                
+                const addGoalBtn = document.getElementById('add-goal-btn');
+                const goalInput = document.getElementById('goal-input');
+                addGoalBtn?.addEventListener('click', (e) => {
+                    const goalText = goalInput.value.trim();
+                    if (goalText) {
+                        addGoal(goalText);
+                        goalInput.value = '';
+                        animateButton(e.currentTarget);
+                    }
+                });
+                goalInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') addGoalBtn.click(); });
+
+                document.getElementById('log-workout-btn')?.addEventListener('click', (e) => {
+                    const workoutNameInput = document.getElementById('workout-name');
+                    const workoutName = workoutNameInput.value.trim();
+                    if (workoutName) {
+                        logWorkout(workoutName);
+                        // Clear input only if workout is valid
+                        if(getWorkoutType(workoutName) !== 'invalid') {
+                           workoutNameInput.value = '';
+                        }
+                        animateButton(e.currentTarget);
+                    }
+                });
+                
+                // --- Redirects to index.html on logout click ---
+                document.querySelector('.logout-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.location.href = 'index.html'; 
+                });
+            }
+
+            // --- INITIALIZATION ---
+            function init() {
+                userIdDisplay.textContent = 'Profile Loaded';
+                loadInitialData();
+                initializeDashboardListeners();
+                
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.style.display = 'none', 500);
+                }, 1500);
+
+                showPage('dashboard');
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>

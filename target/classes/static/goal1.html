@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goal-Based Plan Selector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link rel="shortcut icon" type="image/jpeg" href="logo.jpg" />
+    <style>
+        :root {
+            --bg-dark: #0A0A0A;
+            --bg-medium: #151515;
+            --bg-card: rgba(25, 25, 25, 0.6);
+            --text-white: #EFEFEF;
+            --text-light-gray: #BDBDBD;
+            --accent-color: #00FFFF;
+            --border-color: #2D2D2D;
+            --primary-gradient: linear-gradient(90deg, #00FFFF, #00BFFF);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        header {
+            background-color: var(--bg-dark);
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .logo {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-white);
+            text-decoration: none;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+        
+        .plan-selector {
+            padding: 80px 0;
+            min-height: calc(100vh - 120px);
+            text-align: center;
+        }
+
+        .plan-selector h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .plan-selector p {
+            color: var(--text-light-gray);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 40px;
+        }
+
+        .goal-selection-container {
+            background-color: var(--bg-medium);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto 50px;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.05);
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-group select,
+        .input-group input[type="number"],
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            appearance: none;
+        }
+
+        .input-group select {
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23EFEFEF%22%20d%3D%22M287%20117.8c-3.2-3.2-8.3-3.2-11.6%200L146.2%20247.1%2016.9%20117.8c-3.2-3.2-8.3-3.2-11.6%200-3.2%203.2-3.2%208.3%200%2011.6l135.5%20135.5c3.2%203.2%208.3%203.2%2011.6%200l135.5-135.5c3.2-3.2%203.2-8.3%200-11.6z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 12px;
+            cursor: pointer;
+        }
+
+        .height-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .height-inputs input {
+            width: 50%;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-primary {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-weight: 700;
+            padding: 14px 40px;
+            border-radius: 9999px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid transparent;
+            background-image: var(--primary-gradient);
+            color: var(--bg-dark);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 255, 255, 0.6);
+        }
+
+        #generated-plan {
+            margin-top: 60px;
+            text-align: left;
+        }
+
+        .plan-section {
+            background-color: var(--bg-medium);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .plan-section h2 {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .workout-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--bg-dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        
+        .workout-item:hover {
+            transform: translateX(10px);
+        }
+
+        .workout-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .workout-details {
+            flex-grow: 1;
+        }
+
+        .workout-details h3 {
+            font-size: 1.25rem;
+            margin-bottom: 5px;
+        }
+        
+        .workout-details p {
+            font-size: 0.9rem;
+            color: var(--text-light-gray);
+            margin-bottom: 0;
+        }
+
+        .diet-item, .sleep-item {
+            background-color: var(--bg-dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .diet-item h3, .sleep-item h3 {
+            font-size: 1.25rem;
+            margin-bottom: 5px;
+        }
+
+        footer {
+            background-color: var(--bg-dark);
+            padding: 30px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: #616161;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .plan-selector h1 {
+                font-size: 2.5rem;
+            }
+            .plan-selector p {
+                font-size: 1rem;
+            }
+            .workout-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell logo-icon"></i>
+                TLA
+            </a>
+        </div>
+    </header>
+
+    <section class="plan-selector">
+        <div class="container">
+            <h1 class="text-gradient">Goal-Based Plan Selector</h1>
+            <p>Tell our AI what your goals are, and it will generate a personalized workout, diet, and sleep plan just for you.</p>
+
+            <div class="goal-selection-container">
+                <div class="input-group">
+                    <label for="fitness-goal">Select Your Fitness Goal:</label>
+                    <select id="fitness-goal">
+                        <option value="build-muscle">Build Muscle</option>
+                        <option value="lose-weight">Lose Weight</option>
+                        <option value="improve-endurance">Improve Endurance</option>
+                        <option value="increase-flexibility">Increase Flexibility</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="age">Age:</label>
+                    <input type="number" id="age" placeholder="Enter your age" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="weight">Weight (kg):</label>
+                    <input type="number" id="weight" placeholder="Enter your weight" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Height:</label>
+                    <div class="height-inputs">
+                        <input type="number" id="height-ft" placeholder="Feet (e.g., 5)" required>
+                        <input type="number" id="height-in" placeholder="Inches (e.g., 10)" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="fitness-level">Fitness Level:</label>
+                    <select id="fitness-level">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="dietary-preferences">Dietary Preferences / Restrictions:</label>
+                    <textarea id="dietary-preferences" placeholder="e.g., Vegetarian, gluten-free, no peanuts, high protein..."></textarea>
+                </div>
+
+                <button class="btn-primary" id="generate-button">Generate My Plan</button>
+            </div>
+
+            <div id="generated-plan" style="display: none;">
+                <div class="plan-section">
+                    <h2>Workout Plan</h2>
+                    <div id="workout-plan">
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h2>Diet Plan</h2>
+                    <div id="diet-plan">
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h2>Sleep Schedule</h2>
+                    <div id="sleep-schedule">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Train Like an Athlete. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('generate-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            const selectedGoal = document.getElementById('fitness-goal').value;
+            const age = document.getElementById('age').value;
+            const weight = document.getElementById('weight').value;
+            const heightFt = document.getElementById('height-ft').value;
+            const heightIn = document.getElementById('height-in').value;
+            const fitnessLevel = document.getElementById('fitness-level').value;
+            const dietaryPreferences = document.getElementById('dietary-preferences').value;
+            
+            const requestData = {
+                goal: selectedGoal,
+                age: age,
+                weight: weight,
+                height: { ft: heightFt, in: heightIn },
+                fitnessLevel: fitnessLevel,
+                dietaryPreferences: dietaryPreferences
+            };
+            
+            const generateButton = document.getElementById('generate-button');
+            generateButton.textContent = 'Generating...';
+            generateButton.disabled = true;
+
+            fetch('http://127.0.0.1:5000/api/generate-plan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(planData => {
+                updatePlanDisplay(planData);
+                document.getElementById('generated-plan').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error generating plan:', error);
+                alert('Failed to generate plan. Please check the console for details.');
+            })
+            .finally(() => {
+                generateButton.textContent = 'Generate My Plan';
+                generateButton.disabled = false;
+            });
+        });
+
+        function updatePlanDisplay(plan) {
+            const workoutPlanContainer = document.getElementById('workout-plan');
+            workoutPlanContainer.innerHTML = '';
+            if (plan.workout_plan) {
+                plan.workout_plan.forEach(dayPlan => {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.innerHTML = `<h3>${dayPlan.day}: ${dayPlan.title} (${dayPlan.duration})</h3><p>${dayPlan.description}</p>`;
+                    dayPlan.exercises.forEach(exercise => {
+                        const exerciseDiv = document.createElement('div');
+                        exerciseDiv.className = 'workout-item';
+                        exerciseDiv.innerHTML = `
+                            <img src="${exercise.image_url}" alt="${exercise.name}" />
+                            <div class="workout-details">
+                                <h3>${exercise.name}</h3>
+                                <p>${exercise.sets} sets of ${exercise.reps} reps</p>
+                            </div>
+                        `;
+                        dayDiv.appendChild(exerciseDiv);
+                    });
+                    workoutPlanContainer.appendChild(dayDiv);
+                });
+            }
+
+            const dietPlanContainer = document.getElementById('diet-plan');
+            dietPlanContainer.innerHTML = '';
+            if (plan.diet_plan) {
+                plan.diet_plan.forEach(meal => {
+                    const mealDiv = document.createElement('div');
+                    mealDiv.className = 'diet-item';
+                    mealDiv.innerHTML = `
+                        <h3>${meal.meal_time}</h3>
+                        <h4>${meal.title}</h4>
+                        <p>${meal.details}</p>
+                    `;
+                    dietPlanContainer.appendChild(mealDiv);
+                });
+            }
+
+            const sleepScheduleContainer = document.getElementById('sleep-schedule');
+            sleepScheduleContainer.innerHTML = '';
+            if (plan.sleep_schedule) {
+                const sleepDiv = document.createElement('div');
+                sleepDiv.className = 'sleep-item';
+                sleepDiv.innerHTML = `
+                    <h3>Recommended Sleep</h3>
+                    <p>${plan.sleep_schedule.recommended_hours}</p>
+                    <h3>Routine</h3>
+                    <p>${plan.sleep_schedule.routine}</p>
+                `;
+                sleepScheduleContainer.appendChild(sleepDiv);
+            }
+        }
+    </script>
+</body>
+</html>

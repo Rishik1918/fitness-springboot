@@ -1,0 +1,9 @@
+com\fitness\config\SecurityConfig.class
+com\fitness\model\User.class
+com\fitness\controller\PlanController.class
+com\fitness\controller\AuthController.class
+com\fitness\FitnessApplication.class
+com\fitness\repository\UserRepository.class
+com\fitness\repository\UserDataRepository.class
+com\fitness\model\UserData.class
+com\fitness\model\Plan.class

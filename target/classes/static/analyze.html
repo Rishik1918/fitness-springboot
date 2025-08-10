@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Analyze Yourself - Train Like an Athlete</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/jpeg" href="logo.jpg" />
+    <style>
+        /* ========================================================================
+           GLOBAL STYLES & UTILITIES
+           ========================================================================
+        */
+        :root {
+            --bg-dark: #0A0A0A;
+            --bg-medium: #151515;
+            --bg-card: rgba(25, 25, 25, 0.6);
+            --text-white: #EFEFEF;
+            --text-light-gray: #BDBDBD;
+            --accent-color: #00FFFF;
+            --border-color: #2D2D2D;
+            --primary-gradient: linear-gradient(90deg, #00FFFF, #00BFFF);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-white);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .text-gradient {
+            background-image: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* ========================================================================
+           LOADING ANIMATION
+           ========================================================================
+        */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .barbell-loader {
+            width: 250px;
+            height: 40px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 5px;
+            position: absolute;
+        }
+
+        .plate {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            position: absolute;
+            left: 0;
+            animation: movePlate 2.5s infinite ease-in-out;
+        }
+
+        .plate:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .plate:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .plate:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+        
+        .loader-text {
+            color: var(--text-light-gray);
+            font-size: 1.2rem;
+            margin-top: 50px;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.5s;
+        }
+
+        .loader-quote {
+            font-size: 1.5rem;
+            font-family: 'Roboto Condensed', sans-serif;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.5s;
+        }
+
+        @keyframes movePlate {
+            0% { left: 0; transform: scale(1); }
+            50% { left: calc(100% - 40px); transform: scale(1.2); }
+            100% { left: 0; transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        /* ========================================================================
+           HEADER & MAIN CONTENT
+           ========================================================================
+        */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            padding: 15px 40px;
+            opacity: 0;
+            transform: translateY(-100%);
+            animation: slideDown 1s ease 2.5s forwards;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-white);
+            text-decoration: none;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            padding: 120px 20px 60px 20px;
+            display: flex;
+            flex-grow: 1;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 1s ease 3s forwards;
+        }
+
+        .page-title {
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-light-gray);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--text-white);
+            user-select: none;
+        }
+
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 15px 20px;
+            margin-top: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-white);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        input[type="file"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+        
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23BDBDBD'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+        }
+
+        select option {
+            background: var(--bg-dark);
+            color: var(--text-white);
+            padding: 10px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-btn {
+            background: var(--primary-gradient);
+            color: var(--bg-dark);
+            padding: 15px 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.4);
+        }
+
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .preview-img {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            max-height: 350px;
+            object-fit: contain;
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 40px;
+            background: var(--primary-gradient);
+            color: var(--bg-dark);
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.6);
+        }
+
+        .submit-btn.loading {
+            cursor: not-allowed;
+            background: #555;
+        }
+        
+        .submit-btn.loading:hover {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Body Type Icons Section */
+        #bodyTypeOptions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin: 20px 0 0 0;
+        }
+
+        .bodytype-label {
+            cursor: pointer;
+            opacity: 0.65;
+            transition: all 0.2s ease;
+            border-radius: 13px;
+            padding: 13px 13px 8px 13px;
+            border: 2.5px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 96px;
+            background: rgba(255, 255, 255, 0.04);
+            user-select: none;
+        }
+
+        .bodytype-label.selected,
+        .bodytype-label:hover {
+            opacity: 1;
+            border-color: var(--accent-color);
+            background: rgba(0, 255, 255, 0.13);
+            transform: translateY(-5px) scale(1.085);
+            box-shadow: 0 6px 24px 0px rgba(0, 255, 255, 0.11);
+        }
+
+        .bodytype-label .icon {
+            width: 48px;
+            height: 80px;
+            display: block;
+        }
+        
+        .bodytype-label .icon svg {
+            width: 100%;
+            height: 100%;
+            transition: fill 0.2s ease;
+        }
+
+        .bodytype-label span {
+            margin-top: 8px;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.06em;
+            text-align: center;
+            user-select: none;
+            color: var(--text-light-gray);
+            transition: color 0.2s ease;
+        }
+
+        .bodytype-label.selected span {
+            color: var(--text-white);
+        }
+
+        /* ========================================================================
+           FOOTER
+           ========================================================================
+        */
+        footer {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+            padding: 60px 40px 30px;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h4 {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-light-gray);
+            line-height: 1.8;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-white);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-gradient);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ========================================================================
+           ANIMATIONS & RESPONSIVE
+           ========================================================================
+        */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .container { padding: 30px; }
+            .main-content { padding-top: 100px; }
+            #bodyTypeOptions { gap: 12px; }
+            .bodytype-label { min-width: 65px; font-size: 0.85em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <a href="#" class="logo">
+            <i class="fas fa-dumbbell logo-icon"></i>
+            TLA
+        </a>
+        <div class="barbell-loader">
+            <div class="bar"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+            <div class="plate"></div>
+        </div>
+        <p class="loader-text">Loading Elite Performance...</p>
+        <p class="loader-quote">"The only bad workout is the one that didn't happen."</p>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <i class="fas fa-dumbbell logo-icon"></i>
+                TLA
+            </a>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="container">
+            <h2 class="page-title">Analyze Yourself</h2>
+            <p class="page-subtitle">
+                Upload your photo <b>or</b> select your body type visually below. Then pick your athlete type for a personalized plan.
+            </p>
+
+            <form action="plan.html" method="GET" enctype="multipart/form-data" id="analyzeForm">
+                <div class="form-group">
+                    <label for="photo"><i class="fas fa-camera"></i> Upload Your Full-Body Photo:</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" name="photo" id="photo" accept="image/*" onchange="previewPhoto(event)" />
+                        <label for="photo" class="file-upload-btn" tabindex="0">
+                            <i class="fas fa-upload"></i>
+                            <span id="file-text">Choose Photo</span>
+                        </label>
+                    </div>
+                    <img id="preview" class="preview-img" style="display: none;" alt="Photo preview" />
+                </div>
+
+                <div class="form-group" style="text-align:center; margin-bottom: 38px;">
+                    <span style="color:var(--text-light-gray);">OR</span>
+                </div>
+
+                <div class="form-group" id="bodyTypeSection">
+                    <label><i class="fas fa-user"></i> Select Your Body Type:</label>
+                    <div id="bodyTypeOptions">
+                        <label class="bodytype-label" title="Lean/Ectomorph" tabindex="0">
+                            <input type="radio" name="bodytype" value="lean" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 42 15, 42 22Q42 29, 32 30Q22 29, 22 22Q22 15, 32 10Z" fill="#45b7d1"/>
+                                    <path d="M32 30V50Q28 60 28 70T32 90Q36 80 36 70T32 50Z" fill="#45b7d1"/>
+                                    <path d="M28 50C24 55, 18 60, 18 68V78M36 50C40 55, 46 60, 46 68V78" fill="none" stroke="#45b7d1" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M28 90C26 95, 24 100, 24 108V118M36 90C38 95, 40 100, 40 108V118" fill="none" stroke="#45b7d1" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Lean</span>
+                        </label>
+
+                        <label class="bodytype-label" title="Muscular/Mesomorph" tabindex="0">
+                            <input type="radio" name="bodytype" value="muscular" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 44 18, 44 26Q44 34, 32 35Q20 34, 20 26Q20 18, 32 10Z" fill="#ff6b6b"/>
+                                    <path d="M32 35V55Q24 70 24 85T32 100Q40 85 40 70T32 55Z" fill="#ff6b6b"/>
+                                    <path d="M24 55C18 65, 10 70, 10 78V88M40 55C46 65, 54 70, 54 78V88" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M24 100C20 105, 16 110, 16 118V120M40 100C44 105, 48 110, 48 118V120" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Muscular</span>
+                        </label>
+
+                        <label class="bodytype-label" title="Average" tabindex="0">
+                            <input type="radio" name="bodytype" value="average" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 43 16, 43 24Q43 32, 32 33Q21 32, 21 24Q21 16, 32 10Z" fill="#b5bbc8"/>
+                                    <path d="M32 33V53Q27 65 27 78T32 93Q37 80 37 68T32 53Z" fill="#b5bbc8"/>
+                                    <path d="M27 53C22 60, 16 65, 16 75V85M37 53C42 60, 48 65, 48 75V85" fill="none" stroke="#b5bbc8" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M27 93C24 98, 20 103, 20 110V120M37 93C40 98, 44 103, 44 110V120" fill="none" stroke="#b5bbc8" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Average</span>
+                        </label>
+                        
+                        <label class="bodytype-label" title="Curvy/Endomorph" tabindex="0">
+                            <input type="radio" name="bodytype" value="curvy" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 44 18, 44 26Q44 34, 32 35Q20 34, 20 26Q20 18, 32 10Z" fill="#ce89d6"/>
+                                    <path d="M32 35V55Q24 70 24 85T32 100Q40 85 40 70T32 55Z" fill="#ce89d6"/>
+                                    <path d="M24 55C18 65, 10 70, 10 78V88M40 55C46 65, 54 70, 54 78V88" fill="none" stroke="#ce89d6" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M24 100C20 105, 16 110, 16 118V120M40 100C44 105, 48 110, 48 118V120" fill="none" stroke="#ce89d6" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Curvy</span>
+                        </label>
+
+                        <label class="bodytype-label" title="Pear Shape" tabindex="0">
+                            <input type="radio" name="bodytype" value="pear" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 40 15, 40 22Q40 29, 32 30Q24 29, 24 22Q24 15, 32 10Z" fill="#81b85a"/>
+                                    <path d="M32 30V50C24 60, 24 75, 24 85Q28 95, 32 95Q36 95, 40 85C40 75, 40 60, 32 50Z" fill="#81b85a"/>
+                                    <path d="M24 50C20 55, 14 60, 14 68V78M40 50C44 55, 50 60, 50 68V78" fill="none" stroke="#81b85a" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M24 95C20 100, 16 105, 16 112V120M40 95C44 100, 48 105, 48 112V120" fill="none" stroke="#81b85a" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Pear</span>
+                        </label>
+
+                        <label class="bodytype-label" title="Apple Shape" tabindex="0">
+                            <input type="radio" name="bodytype" value="apple" style="display:none;" />
+                            <span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 120">
+                                    <path d="M32 10C32 10, 42 15, 42 22Q42 29, 32 30Q22 29, 22 22Q22 15, 32 10Z" fill="#fa5044"/>
+                                    <path d="M32 30Q20 50, 20 60C20 80, 44 80, 44 60Q44 50, 32 30Z" fill="#fa5044"/>
+                                    <path d="M20 50C16 55, 10 60, 10 68V78M44 50C48 55, 54 60, 54 68V78" fill="none" stroke="#fa5044" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M20 80C16 85, 16 95, 16 102V110M44 80C48 85, 48 95, 48 102V110" fill="none" stroke="#fa5044" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <span>Apple</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="athleteType"><i class="fas fa-trophy"></i> Select Your Target Athlete Type:</label>
+                    <select name="athleteType" id="athleteType" required>
+                        <option value="">-- Choose an Athlete Type --</option>
+                        <option value="sprinter">⚡ Elite Sprinter</option>
+                        <option value="boxer">🥊 Champion Boxer</option>
+                        <option value="swimmer">🏊 Olympic Swimmer</option>
+                        <option value="footballer">Cricket</option>
+                        <option value="gymnast">🤸 Master Gymnast</option>
+                        <option value="bodybuilder">💪 Elite Bodybuilder</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-rocket"></i> Get My Personalized Plan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>TrainLikeAnAthlete</h4>
+                <p>Transform your body and mind with world-class athletic training programs. Join the champions today.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4>Programs</h4>
+                <p><a href="#">Elite Sprinter</a></p>
+                <p><a href="#">Champion Boxer</a></p>
+                <p><a href="#">Olympic Swimmer</a></p>
+                <p><a href="#">Master Gymnast</a></p>
+                <p><a href="#">Elite Bodybuilder</a></p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Support</h4>
+                <p><a href="#">Help Center</a></p>
+                <p><a href="#">Training Plans</a></p>
+                <p><a href="#">Nutrition Guide</a></p>
+                <p><a href="#">Contact Us</a></p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Company</h4>
+                <p><a href="#">About Us</a></p>
+                <p><a href="#">Our Trainers</a></p>
+                <p><a href="#">Success Stories</a></p>
+                <p><a href="#">Careers</a></p>
+                <p><a href="#">Privacy Policy</a></p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 TrainLikeAnAthlete. All rights reserved. Transform your limits, exceed your potential.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loader after page loads
+        window.addEventListener('load', function () {
+            const loader = document.getElementById('loader');
+            setTimeout(function() {
+                loader.style.opacity = '0';
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                }, 500);
+            }, 3000); // Wait 3 seconds before starting the fade-out
+        });
+
+        // Photo preview function
+        function previewPhoto(event) {
+            const img = document.getElementById('preview');
+            const fileText = document.getElementById('file-text');
+            if (event.target.files[0]) {
+                img.src = URL.createObjectURL(event.target.files[0]);
+                img.style.display = 'block';
+                fileText.textContent = event.target.files[0].name;
+                
+                // Unselect body type if photo is uploaded
+                const bodyTypeLabels = document.querySelectorAll('.bodytype-label');
+                bodyTypeLabels.forEach(l => l.classList.remove('selected'));
+                document.querySelectorAll('input[name="bodytype"]').forEach(radio => radio.checked = false);
+            }
+        }
+
+        // Form submission with validation and loading state
+        document.getElementById('analyzeForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const photoField = document.getElementById('photo');
+            const bodyTypeRadios = document.querySelectorAll('input[name="bodytype"]');
+            let bodyTypeChecked = false;
+            bodyTypeRadios.forEach(radio => {
+                if (radio.checked) bodyTypeChecked = true;
+            });
+            
+            if (!photoField.files.length && !bodyTypeChecked) {
+                alert('Please upload a photo or select a body type to proceed.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+            // Simulate server-side processing
+            setTimeout(() => {
+                // Redirect to the plan page on success
+                window.location.href = 'plan.html';
+            }, 2000);
+        });
+
+        // Visual feedback for selected bodytype option
+        const bodyTypeLabels = document.querySelectorAll('.bodytype-label');
+        bodyTypeLabels.forEach(label => {
+            label.addEventListener('click', () => {
+                bodyTypeLabels.forEach(l => l.classList.remove('selected'));
+                label.classList.add('selected');
+                
+                // Clear photo field if body type is selected
+                const photoField = document.getElementById('photo');
+                const previewImg = document.getElementById('preview');
+                const fileText = document.getElementById('file-text');
+                
+                photoField.value = null;
+                previewImg.src = '';
+                previewImg.style.display = 'none';
+                fileText.textContent = 'Choose Photo';
+            });
+        });
+    </script>
+</body>
+</html>
